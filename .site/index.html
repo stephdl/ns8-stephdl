@@ -415,7 +415,7 @@ const UI = {
     howTo: "How to add a software repository",
     modulesTitle: "Modules", modulesCount: "{n} modules available. Metadata refresh every 6 hours.",
     search: "Search a module", all: "All", noMatch: "No module matches your search.", showAll: "Show all {n} modules",
-    code: "Code", docs: "Docs", bugs: "Bugs", testing: "testing", published: "Released {d}", forgeTip: "Install it from the NethForge repository.", author: "Author: {n}",
+    code: "Code", docs: "Docs", bugs: "Bugs", testing: "testing", published: "Released {d}", forgeTip: "Install it from the NethForge repository.",
     activityTitle: "GitHub activity", activitySub: "{n} contributions in the last 12 months, {p} of them in private repositories.", reviews: "Reviews",
     githubProfile: "GitHub profile",
     commits: "Commits", prs: "Pull requests", issues: "Issues",
@@ -445,7 +445,7 @@ const UI = {
     howTo: "Comment ajouter un dépôt logiciel",
     modulesTitle: "Modules", modulesCount: "{n} modules disponibles. Métadonnées mises à jour toutes les 6 heures.",
     search: "Chercher un module", all: "Tous", noMatch: "Aucun module ne correspond à la recherche.", showAll: "Voir les {n} modules",
-    code: "Code", docs: "Docs", bugs: "Bugs", testing: "test", published: "Publiée {d}", forgeTip: "À installer depuis le dépôt NethForge.", author: "Auteur : {n}",
+    code: "Code", docs: "Docs", bugs: "Bugs", testing: "test", published: "Publiée {d}", forgeTip: "À installer depuis le dépôt NethForge.",
     activityTitle: "Activité GitHub", activitySub: "{n} contributions sur les 12 derniers mois, dont {p} dans des dépôts privés.", reviews: "Reviews",
     githubProfile: "Profil GitHub",
     commits: "Commits", prs: "Pull requests", issues: "Issues",
@@ -475,7 +475,7 @@ const UI = {
     howTo: "Come aggiungere un repository software",
     modulesTitle: "Moduli", modulesCount: "{n} moduli disponibili. Metadati aggiornati ogni 6 ore.",
     search: "Cerca un modulo", all: "Tutti", noMatch: "Nessun modulo corrisponde alla ricerca.", showAll: "Mostra tutti i {n} moduli",
-    code: "Codice", docs: "Docs", bugs: "Bug", testing: "testing", published: "Pubblicata {d}", forgeTip: "Da installare dal repository NethForge.", author: "Autore: {n}",
+    code: "Codice", docs: "Docs", bugs: "Bug", testing: "testing", published: "Pubblicata {d}", forgeTip: "Da installare dal repository NethForge.",
     activityTitle: "Attività GitHub", activitySub: "{n} contributi negli ultimi 12 mesi, di cui {p} in repository privati.", reviews: "Review",
     githubProfile: "Profilo GitHub",
     commits: "Commit", prs: "Pull request", issues: "Issue",
@@ -505,7 +505,7 @@ const UI = {
     howTo: "Ein Software-Repository hinzufügen",
     modulesTitle: "Module", modulesCount: "{n} Module verfügbar. Metadaten werden alle 6 Stunden aktualisiert.",
     search: "Modul suchen", all: "Alle", noMatch: "Kein Modul passt zur Suche.", showAll: "Alle {n} Module anzeigen",
-    code: "Code", docs: "Doku", bugs: "Fehler", testing: "Test", published: "Veröffentlicht {d}", forgeTip: "Aus dem NethForge-Repository installieren.", author: "Autor: {n}",
+    code: "Code", docs: "Doku", bugs: "Fehler", testing: "Test", published: "Veröffentlicht {d}", forgeTip: "Aus dem NethForge-Repository installieren.",
     activityTitle: "GitHub-Aktivität", activitySub: "{n} Beiträge in den letzten 12 Monaten, davon {p} in privaten Repositories.", reviews: "Reviews",
     githubProfile: "GitHub-Profil",
     commits: "Commits", prs: "Pull Requests", issues: "Issues",
@@ -535,7 +535,7 @@ const UI = {
     howTo: "Cómo añadir un repositorio de software",
     modulesTitle: "Módulos", modulesCount: "{n} módulos disponibles. Metadatos actualizados cada 6 horas.",
     search: "Buscar un módulo", all: "Todos", noMatch: "Ningún módulo coincide con la búsqueda.", showAll: "Ver los {n} módulos",
-    code: "Código", docs: "Docs", bugs: "Errores", testing: "pruebas", published: "Publicada {d}", forgeTip: "Se instala desde el repositorio NethForge.", author: "Autor: {n}",
+    code: "Código", docs: "Docs", bugs: "Errores", testing: "pruebas", published: "Publicada {d}", forgeTip: "Se instala desde el repositorio NethForge.",
     activityTitle: "Actividad en GitHub", activitySub: "{n} contribuciones en los últimos 12 meses, {p} de ellas en repositorios privados.", reviews: "Revisiones",
     githubProfile: "Perfil de GitHub",
     commits: "Commits", prs: "Pull requests", issues: "Issues",
@@ -623,7 +623,6 @@ function renderModules() {
         <a href="${esc(m.docs.code_url)}" target="_blank" rel="noopener">${esc(t("code"))}</a>
         <a href="${esc(m.docs.documentation_url)}" target="_blank" rel="noopener">${esc(t("docs"))}</a>
         <a href="${esc(m.docs.bug_url)}" target="_blank" rel="noopener">${esc(t("bugs"))}</a>
-        ${m.forge ? `<span class="when">${esc(fmt(t("author"), { n: AUTHOR }))}</span>` : ""}
         ${m.created ? `<time class="when" datetime="${esc(m.created)}" title="${esc(longDate(m.created))}">${esc(fmt(t("published"), { d: ago(m.created) }))}</time>` : ""}
       </div>
     </article>`).join("");
@@ -716,8 +715,6 @@ $("#copy").onclick = () => {
 };
 
 const NETHFORGE = "https://forge.nethserver.org/ns8/updates";
-// The NethForge metadata spells my name several ways, so the cards use one spelling.
-const AUTHOR = "Stéphane de Labrusse";
 
 function toModules(repodata, base, forge) {
   return repodata.map((m) => {
