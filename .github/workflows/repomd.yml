@@ -60,6 +60,18 @@ jobs:
           echo "::warning::NethForge modules could not be collected"
           rm -f .dst/nethforge.json
         fi
+        # NethForge metadata has no release date, so the card takes it from the GitHub release of the shown tag.
+        if [ -f .dst/nethforge.json ]; then
+          dates='{}'
+          while IFS=$'\t' read -r id repo tag; do
+            [ -n "$tag" ] || continue
+            if d=$(gh api "repos/${repo#https://github.com/}/releases/tags/$tag" --jq .published_at 2>/dev/null); then
+              dates=$(jq -c --arg k "$id@$tag" --arg d "$d" '. + {($k): $d}' <<<"$dates")
+            fi
+          done < <(jq -r '.[] | (first(.versions[] | select(.testing | not)) // .versions[0] // {}) as $v | [.id, (.docs.code_url // ""), ($v.tag // "")] | @tsv' .dst/nethforge.json)
+          jq --argjson dates "$dates" 'map(.id as $id | .versions |= map(. + (if $dates[$id + "@" + .tag] then {created: $dates[$id + "@" + .tag]} else {} end)))' .dst/nethforge.json > nethforge-dated.json \
+            && mv nethforge-dated.json .dst/nethforge.json
+        fi
         echo forge.de-labrusse.fr > .dst/CNAME
         git add .dst/
         TREE=$(git write-tree --prefix=.dst)
