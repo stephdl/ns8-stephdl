@@ -56,7 +56,7 @@ jobs:
         fi
         # Same rule as activity.json: the page simply hides these modules when the file is missing.
         if ! curl -sfL -o nethforge-repodata.json https://forge.nethserver.org/ns8/updates/repodata.json \
-          || ! jq '[.[] | select(.docs.code_url // "" | test("^https://github.com/${{ github.repository_owner }}/"; "i"))]' nethforge-repodata.json > .dst/nethforge.json; then
+          || ! jq '[.[] | select(any(.authors[]?; (.email // "" | ascii_downcase) == "stephdl@de-labrusse.fr"))]' nethforge-repodata.json > .dst/nethforge.json; then
           echo "::warning::NethForge modules could not be collected"
           rm -f .dst/nethforge.json
         fi
