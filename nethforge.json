@@ -1,0 +1,431 @@
+[
+  {
+    "name": "postgresql",
+    "description": {
+      "en": "Postgres is a free and open-source relational database management system"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "database"
+    ],
+    "authors": [
+      {
+        "name": "stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://github.com/NethServer/ns8-postgresql/blob/main/README.md",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-postgresql"
+    },
+    "source": "ghcr.io/nethserver/postgresql",
+    "versions": [
+      {
+        "tag": "1.3.3",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/dpage/pgadmin4:9.19 docker.io/postgres:14.24-bookworm",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "2"
+        },
+        "created": "2026-11-16T14:57:22Z"
+      }
+    ],
+    "id": "postgresql"
+  },
+  {
+    "name": "Lam",
+    "description": {
+      "en": "Ldap account manager"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "collaboration"
+    ],
+    "authors": [
+      {
+        "name": "Stéphane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://www.ldap-account-manager.org/lamcms/",
+      "bug_url": "https://github.com/stephdl/dev",
+      "code_url": "https://github.com/stephdl/ns8-lam"
+    },
+    "source": "ghcr.io/stephdl/lam",
+    "versions": [
+      {
+        "tag": "1.4.3",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm cluster:accountconsumer",
+          "org.nethserver.images": "ghcr.io/ldapaccountmanager/lam:9.7",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        },
+        "created": "2026-11-24T10:42:18Z"
+      }
+    ],
+    "id": "lam"
+  },
+  {
+    "name": "wordpress",
+    "description": {
+      "en": "Wordpress is a tool to publish websites and blogs"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "web"
+    ],
+    "authors": [
+      {
+        "name": "Stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://developer.wordpress.com/docs/",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-wordpress"
+    },
+    "source": "ghcr.io/nethserver/wordpress",
+    "versions": [
+      {
+        "tag": "1.2.8",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/mariadb:10.11.19 ghcr.io/nethserver/wordpress-app:1.2.8",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "3"
+        },
+        "created": "2026-11-24T11:01:56Z"
+      }
+    ],
+    "id": "wordpress"
+  },
+  {
+    "name": "WebServer",
+    "description": {
+      "en": "NGINX web server with php-fpm stack",
+      "it": "Server web NGINX con stack php-fpm"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen3.png",
+      "screenshots/screen1.png",
+      "screenshots/screen2.png"
+    ],
+    "categories": [
+      "web"
+    ],
+    "authors": [
+      {
+        "name": "Stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://github.com/NethServer/ns8-webserver/blob/main/README.md",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-webserver"
+    },
+    "source": "ghcr.io/nethserver/webserver",
+    "versions": [
+      {
+        "tag": "1.4.7",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "node:fwadm traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/nginx:1.30.7-alpine docker.io/drakkan/sftpgo:v2.7.6-alpine",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "2"
+        },
+        "created": "2026-11-24T11:02:58Z"
+      }
+    ],
+    "id": "webserver"
+  },
+  {
+    "name": "DependencyTrack",
+    "description": {
+      "en": "Open-source platform for tracking and managing software dependencies"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen3.png",
+      "screenshots/screen1.png",
+      "screenshots/screen2.png"
+    ],
+    "categories": [],
+    "authors": [
+      {
+        "name": "Stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://docs.nethserver.org/projects/ns8/en/latest/dependencytrack.html",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-dependencytrack"
+    },
+    "source": "ghcr.io/nethserver/dependencytrack",
+    "versions": [
+      {
+        "tag": "2.0.3",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/postgres:17.12-alpine docker.io/dependencytrack/frontend:5.2.2 docker.io/dependencytrack/apiserver:5.2.2 docker.io/aquasec/trivy:0.76.2 docker.io/library/nginx:1.30.7-alpine",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.min-from": "2.0.0",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        },
+        "created": "2026-11-19T10:10:15Z"
+      }
+    ],
+    "id": "dependencytrack"
+  },
+  {
+    "name": "Collabora Online",
+    "description": {
+      "en": "Collabora Online is a powerful LibreOffice-based online office",
+      "it": "Collabora Online è una potente suite per ufficio online basata su LibreOffice"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "collaboration"
+    ],
+    "authors": [
+      {
+        "name": "de Labrusse Stephane",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://docs.nethserver.org/docs/administrator-manual/applications/collabora",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-collabora"
+    },
+    "source": "ghcr.io/nethserver/collabora",
+    "versions": [
+      {
+        "tag": "1.2.1",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/collabora/code:26.04.6.1.1",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        },
+        "created": "2026-11-16T14:54:40Z"
+      }
+    ],
+    "id": "collabora"
+  },
+  {
+    "name": "lamp",
+    "description": {
+      "en": "LAMP provides a comprehensive and open-source platform for developing, deploying, and managing dynamic PHP web applications and websites"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "web"
+    ],
+    "authors": [
+      {
+        "name": "Stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://docs.nethserver.org/docs/administrator-manual/nethforge/lamp",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-lamp"
+    },
+    "source": "ghcr.io/nethserver/lamp",
+    "versions": [
+      {
+        "tag": "1.4.4",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm cluster:accountconsumer",
+          "org.nethserver.images": "ghcr.io/nethserver/lamp-server-php8.3:1.4.4",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        },
+        "created": "2026-11-24T11:00:43Z"
+      }
+    ],
+    "id": "lamp"
+  },
+  {
+    "name": "BackupPC",
+    "description": {
+      "en": "BackupPC is a system for backing up to a server's disk"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "collaboration"
+    ],
+    "authors": [
+      {
+        "name": "Stéphane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://backuppc.github.io/backuppc/BackupPC.html",
+      "bug_url": "https://github.com/stephdl/dev",
+      "code_url": "https://github.com/stephdl/ns8-backuppc"
+    },
+    "source": "ghcr.io/stephdl/backuppc",
+    "versions": [
+      {
+        "tag": "1.2.4",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm cluster:accountconsumer",
+          "org.nethserver.images": "ghcr.io/stephdl/docker-backuppc:6.0.4",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1",
+          "org.nethserver.volumes": "data"
+        },
+        "created": "2026-12-01T16:53:27Z"
+      }
+    ],
+    "id": "BackupPC"
+  },
+  {
+    "name": "sogo",
+    "description": {
+      "en": "SOGo is a free and modern scalable groupware server."
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "collaboration"
+    ],
+    "authors": [
+      {
+        "name": "stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://docs.nethserver.org/projects/ns8/en/latest/sogo.html",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-sogo"
+    },
+    "source": "ghcr.io/nethserver/sogo",
+    "versions": [
+      {
+        "tag": "5.2.1-dev.1",
+        "testing": true,
+        "labels": {
+          "io.buildah.version": "1.33.7",
+          "org.nethserver.authorizations": "traefik@node:routeadm mail@any:mailadm cluster:accountconsumer",
+          "org.nethserver.images": "docker.io/mariadb:10.11.16 ghcr.io/nethserver/sogo-server:5.12.7",
+          "org.nethserver.min-core": "3.12.4-0",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        }
+      },
+      {
+        "tag": "2.3.2",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm mail@any:mailadm cluster:accountconsumer",
+          "org.nethserver.images": "docker.io/mariadb:10.11.19 ghcr.io/nethserver/sogo-server:5.12.14-1",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "1"
+        },
+        "created": "2026-12-01T09:04:41Z"
+      }
+    ],
+    "id": "sogo"
+  },
+  {
+    "name": "MariaDB",
+    "description": {
+      "en": "MariaDB Server is a SQL database, it contains also the PhpMyadmin administration interface",
+      "it": "MariaDB Server è un database SQL, include l'interfaccia di amministrazione PhpMyadmin"
+    },
+    "logo": "logo.png",
+    "screenshots": [
+      "screenshots/screen1.png"
+    ],
+    "categories": [
+      "database"
+    ],
+    "authors": [
+      {
+        "name": "Stephane de Labrusse",
+        "email": "stephdl@de-labrusse.fr"
+      }
+    ],
+    "docs": {
+      "documentation_url": "https://hub.docker.com/_/mariadb",
+      "bug_url": "https://github.com/NethServer/dev",
+      "code_url": "https://github.com/NethServer/ns8-mariadb"
+    },
+    "source": "ghcr.io/nethserver/mariadb",
+    "versions": [
+      {
+        "tag": "1.2.3",
+        "testing": false,
+        "labels": {
+          "io.buildah.version": "1.42.1",
+          "org.nethserver.authorizations": "traefik@node:routeadm",
+          "org.nethserver.images": "docker.io/mariadb:10.11.19 docker.io/phpmyadmin:5.2.3-apache",
+          "org.nethserver.min-core": "3.20.1",
+          "org.nethserver.rootfull": "0",
+          "org.nethserver.tcp-ports-demand": "2"
+        },
+        "created": "2026-11-16T14:56:20Z"
+      }
+    ],
+    "id": "mariadb"
+  }
+]
