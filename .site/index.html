@@ -167,6 +167,50 @@ h2 { font-size: 19px; font-weight: 650; }
 .more { display: flex; margin: 18px auto 0; }
 .more[hidden] { display: none; }
 
+.card { position: relative; }
+.card h3 a { color: inherit; }
+/* The title link covers the whole card, the other links stay above it. */
+.card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.card .links a, .card .when, .card .badge.forge { position: relative; z-index: 1; }
+
+.detail {
+  width: min(820px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  background: var(--bg-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.detail::backdrop { background: rgba(1, 4, 9, 0.72); }
+.detail-body { display: grid; gap: 18px; padding: 24px; }
+.detail-body > * { min-width: 0; }
+.detail .close { position: sticky; top: 0; float: right; margin: 12px 12px 0 0; z-index: 2; }
+.detail .card-head h2 { font-size: 20px; }
+.detail .logo { width: 64px; height: 64px; }
+.detail p { margin: 0; color: var(--text-dim); }
+.detail h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-faint); display: flex; gap: 8px; align-items: center; }
+.detail h4 a { font-weight: 400; }
+.detail .links { padding-top: 14px; }
+.detail .links span { color: var(--text-faint); font-size: 13px; }
+.badge.stale, .badge.archived { color: var(--testing); border-color: rgba(210, 153, 34, .4); }
+.steps { margin: 0; padding-left: 20px; color: var(--text-dim); display: grid; gap: 8px; font-size: 14px; }
+.steps li { min-width: 0; }
+.steps .alt { margin: 8px 0 0; font-size: 13px; color: var(--text-faint); }
+.detail pre { margin: 6px 0 0; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; font: 13px var(--mono); white-space: pre-wrap; word-break: break-all; }
+.detail pre .copy { float: right; margin: -2px -4px 0 8px; padding: 1px 10px; font-size: 12px; }
+.tech dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+.tech dt { color: var(--text-faint); }
+.tech dd { margin: 0; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tech dd code { font: 13px var(--mono); word-break: break-all; }
+.perm { border-collapse: collapse; border: 1px solid var(--border); }
+.perm td { padding: 6px 12px; border-top: 1px solid var(--border); vertical-align: baseline; }
+.perm td:first-child { border-right: 1px solid var(--border); }
+.tech .perm code { word-break: normal; }
+.perm .rootfull, .badge.rootfull { color: #f85149; }
+.shots { display: flex; gap: 10px; overflow-x: auto; }
+.shots img { height: 180px; border-radius: 8px; border: 1px solid var(--border); display: block; }
+
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .stat { padding: 16px 18px; background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius); }
 .stat b { display: block; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -253,6 +297,9 @@ footer nav { display: flex; gap: 18px; }
   .hero { padding: 48px 0 40px; }
   section { padding: 40px 0; }
   .panel { padding: 20px; }
+  .tech dl { grid-template-columns: 1fr; gap: 2px; }
+  .tech dd { margin-bottom: 8px; }
+  .detail-body { padding: 18px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -380,6 +427,11 @@ footer nav { display: flex; gap: 18px; }
 
 </main>
 
+<dialog class="detail" id="detail">
+  <button class="btn close" type="button" data-close data-i="close"></button>
+  <div class="detail-body" id="detail-body"></div>
+</dialog>
+
 <a class="to-top" href="#top" id="to-top" aria-label="Top">↑</a>
 
 <footer>
@@ -431,7 +483,8 @@ const UI = {
     indexText: "The NS8 App Index lists every NethServer 8 app from official and community repositories, in one searchable catalog.",
     indexBtn: "Open the NS8 App Index",
     bug: "Report a bug",
-    cat: { all: "All", collaboration: "Collaboration", security: "Security", monitoring: "Monitoring", database: "Database", communication: "Communication", other: "Other" }
+    close: "Close", openDetails: "Show details of {n}",
+    cat: { all: "All", collaboration: "Collaboration", security: "Security", monitoring: "Monitoring", database: "Database", communication: "Communication", backup: "Backup", development: "Development", multimedia: "Multimedia", office: "Office", web: "Web", other: "Other" }
   },
   fr: {
     generated: "Généré le {d}.",
@@ -461,7 +514,8 @@ const UI = {
     indexText: "Le NS8 App Index liste toutes les applications NethServer 8 des dépôts officiels et communautaires, dans un seul catalogue.",
     indexBtn: "Ouvrir le NS8 App Index",
     bug: "Signaler un bug",
-    cat: { all: "Tous", collaboration: "Collaboration", security: "Sécurité", monitoring: "Supervision", database: "Base de données", communication: "Communication", other: "Autre" }
+    close: "Fermer", openDetails: "Voir les détails de {n}",
+    cat: { all: "Tous", collaboration: "Collaboration", security: "Sécurité", monitoring: "Supervision", database: "Base de données", communication: "Communication", backup: "Sauvegarde", development: "Développement", multimedia: "Multimédia", office: "Bureautique", web: "Web", other: "Autre" }
   },
   it: {
     generated: "Generato il {d}.",
@@ -491,7 +545,8 @@ const UI = {
     indexText: "NS8 App Index elenca tutte le app NethServer 8 dei repository ufficiali e della community, in un unico catalogo.",
     indexBtn: "Apri NS8 App Index",
     bug: "Segnala un bug",
-    cat: { all: "Tutti", collaboration: "Collaborazione", security: "Sicurezza", monitoring: "Monitoraggio", database: "Database", communication: "Comunicazione", other: "Altro" }
+    close: "Chiudi", openDetails: "Mostra i dettagli di {n}",
+    cat: { all: "Tutti", collaboration: "Collaborazione", security: "Sicurezza", monitoring: "Monitoraggio", database: "Database", communication: "Comunicazione", backup: "Backup", development: "Sviluppo", multimedia: "Multimedia", office: "Ufficio", web: "Web", other: "Altro" }
   },
   de: {
     generated: "Erstellt am {d}.",
@@ -521,7 +576,8 @@ const UI = {
     indexText: "Der NS8 App Index listet alle NethServer-8-Apps aus offiziellen und Community-Repositories in einem durchsuchbaren Katalog.",
     indexBtn: "NS8 App Index öffnen",
     bug: "Fehler melden",
-    cat: { all: "Alle", collaboration: "Zusammenarbeit", security: "Sicherheit", monitoring: "Überwachung", database: "Datenbank", communication: "Kommunikation", other: "Sonstiges" }
+    close: "Schließen", openDetails: "Details zu {n} anzeigen",
+    cat: { all: "Alle", collaboration: "Zusammenarbeit", security: "Sicherheit", monitoring: "Überwachung", database: "Datenbank", communication: "Kommunikation", backup: "Datensicherung", development: "Entwicklung", multimedia: "Multimedia", office: "Büro", web: "Web", other: "Sonstiges" }
   },
   es: {
     generated: "Generado el {d}.",
@@ -551,8 +607,18 @@ const UI = {
     indexText: "NS8 App Index reúne todas las aplicaciones de NethServer 8 de los repositorios oficiales y de la comunidad, en un solo catálogo.",
     indexBtn: "Abrir NS8 App Index",
     bug: "Informar de un error",
-    cat: { all: "Todos", collaboration: "Colaboración", security: "Seguridad", monitoring: "Monitorización", database: "Base de datos", communication: "Comunicación", other: "Otros" }
+    close: "Cerrar", openDetails: "Ver los detalles de {n}",
+    cat: { all: "Todos", collaboration: "Colaboración", security: "Seguridad", monitoring: "Monitorización", database: "Base de datos", communication: "Comunicación", backup: "Copias de seguridad", development: "Desarrollo", multimedia: "Multimedia", office: "Ofimática", web: "Web", other: "Otros" }
   }
+};
+
+// Same wording as the NS8 App Index, so both sites describe a module the same way.
+const DETAIL = {
+  en: {"releases":"Releases","install":"Install on NS8","noVersion":"no release yet","stepEnableForge":"Open Software Center › Settings › Software repositories and enable NethForge.","stepAddRepo":"Open Software Center › Settings › Software repositories and click Add repository.","repoName":"Name:","repoUrl":"URL:","stepTesting":"Tick “Enable testing”: this app has no stable release yet.","quality":"Quality","altUrl":"Alternative URL, if the first one does not work:","minCore":"Needs core","stale":"unmaintained","staleTip":"No stable release for over a year","archived":"archived","techUi":{"tech":"Technical details","package":"Package","rootless":"Runs rootless","rootfull":"Runs as root","images":"Container images","permissions":"Permissions","noPermissions":"none","ports":"Ports reserved","volumes":"Volumes","tcp":"TCP","udp":"UDP","rootfullPerm":"Unlimited access to its node","generic":"Role {role} of {module} {where}","coreRoles":{"reader":"Read the configuration and status of {module} {where}","owner":"Run any action of {module} {where}"},"roles":{"node_reader":"Read the configuration and status of its node","node_fwadm":"Open ports and change the firewall of its node","node_portsadm":"Reserve extra network ports on its node","node_tunadm":"Create network tunnels and change the firewall of its node","cluster_reader":"Read the configuration and status of the cluster","cluster_accountconsumer":"Connect to a user domain to read users and groups","cluster_accountprovider":"Act as a user domain provider for the cluster","traefik_routeadm":"Publish and remove web routes {where}","traefik_certadm":"Request and manage TLS certificates {where}","traefik_fulladm":"Full control of web routes and TLS certificates {where}","mail_mailadm":"Read all mailboxes and the mail configuration, change relay and always-BCC rules {where}","openldap_domadm":"Create, change and delete OpenLDAP users and groups {where}","samba_domadm":"Create, change and delete Samba users and groups {where}","nethvoice-proxy_routeadm":"Manage SIP routes of the voice proxy {where}","nethvoice-proxy_trunkadm":"Manage SIP trunks of the voice proxy {where}","nethvoice_pbookreader":"Read the NethVoice phonebook database credentials {where}"},"scope":{"node":"on the default instance of its node at installation time","any":"on any instance","cluster":"on the default instance of the cluster at installation time"},"nodeId":"node {id}"},"stepInstall":"Back in the Software Center, search {n} and click Install.","improve":"How to improve"},
+  fr: {"releases":"Versions","install":"Installer sur NS8","noVersion":"pas encore de release","stepEnableForge":"Ouvrir Software Center › Paramètres › Dépôts logiciels et activer NethForge.","stepAddRepo":"Ouvrir Software Center › Paramètres › Dépôts logiciels et cliquer sur Ajouter un dépôt.","repoName":"Nom :","repoUrl":"URL :","stepTesting":"Cocher « Activer testing » : cette app n'a pas encore de version stable.","quality":"Qualité","altUrl":"URL alternative, si la première ne fonctionne pas :","minCore":"Core requis","stale":"non maintenue","staleTip":"Aucune version stable depuis plus d'un an","archived":"archivé","techUi":{"tech":"Détails techniques","package":"Paquet","rootless":"Tourne sans root","rootfull":"Tourne en root","images":"Images de conteneur","permissions":"Droits","noPermissions":"aucun","ports":"Ports réservés","volumes":"Volumes","tcp":"TCP","udp":"UDP","rootfullPerm":"Accès illimité à son nœud","generic":"Rôle {role} de {module} {where}","coreRoles":{"reader":"Lire la configuration et l'état de {module} {where}","owner":"Exécuter n'importe quelle action de {module} {where}"},"roles":{"node_reader":"Lire la configuration et l'état de son nœud","node_fwadm":"Ouvrir des ports et modifier le pare-feu de son nœud","node_portsadm":"Réserver des ports réseau supplémentaires sur son nœud","node_tunadm":"Créer des tunnels réseau et modifier le pare-feu de son nœud","cluster_reader":"Lire la configuration et l'état du cluster","cluster_accountconsumer":"Se connecter à un domaine utilisateur pour lire les utilisateurs et groupes","cluster_accountprovider":"Fournir un domaine utilisateur au cluster","traefik_routeadm":"Publier et supprimer des routes web {where}","traefik_certadm":"Demander et gérer des certificats TLS {where}","traefik_fulladm":"Contrôle complet des routes web et des certificats TLS {where}","mail_mailadm":"Lire toutes les boîtes mail et la configuration mail, modifier les règles de relais et de copie cachée systématique {where}","openldap_domadm":"Créer, modifier et supprimer des utilisateurs et groupes OpenLDAP {where}","samba_domadm":"Créer, modifier et supprimer des utilisateurs et groupes Samba {where}","nethvoice-proxy_routeadm":"Gérer les routes SIP du proxy voix {where}","nethvoice-proxy_trunkadm":"Gérer les trunks SIP du proxy voix {where}","nethvoice_pbookreader":"Lire les identifiants de la base de l'annuaire NethVoice {where}"},"scope":{"node":"sur l'instance par défaut de son nœud au moment de l'installation","any":"sur n'importe quelle instance","cluster":"sur l'instance par défaut du cluster au moment de l'installation"},"nodeId":"nœud {id}"},"stepInstall":"De retour dans le Software Center, chercher {n} et cliquer sur Installer.","improve":"Comment améliorer"},
+  it: {"releases":"Release","install":"Installa su NS8","noVersion":"nessuna release","stepEnableForge":"Apri Software Center › Impostazioni › Repository software e attiva NethForge.","stepAddRepo":"Apri Software Center › Impostazioni › Repository software e clicca Aggiungi repository.","repoName":"Nome:","repoUrl":"URL:","stepTesting":"Spunta “Abilita testing”: questa app non ha ancora una versione stabile.","quality":"Qualità","altUrl":"URL alternativo, se il primo non funziona:","minCore":"Core richiesto","stale":"non mantenuta","staleTip":"Nessuna versione stabile da oltre un anno","archived":"archiviato","techUi":{"tech":"Dettagli tecnici","package":"Pacchetto","rootless":"Gira senza root","rootfull":"Gira come root","images":"Immagini container","permissions":"Permessi","noPermissions":"nessuno","ports":"Porte riservate","volumes":"Volumi","tcp":"TCP","udp":"UDP","rootfullPerm":"Accesso illimitato al suo nodo","generic":"Ruolo {role} di {module} {where}","coreRoles":{"reader":"Leggere configurazione e stato di {module} {where}","owner":"Eseguire qualsiasi azione di {module} {where}"},"roles":{"node_reader":"Leggere configurazione e stato del suo nodo","node_fwadm":"Aprire porte e modificare il firewall del suo nodo","node_portsadm":"Riservare porte di rete aggiuntive sul suo nodo","node_tunadm":"Creare tunnel di rete e modificare il firewall del suo nodo","cluster_reader":"Leggere configurazione e stato del cluster","cluster_accountconsumer":"Collegarsi a un dominio utenti per leggere utenti e gruppi","cluster_accountprovider":"Fornire un dominio utenti al cluster","traefik_routeadm":"Pubblicare e rimuovere route web {where}","traefik_certadm":"Richiedere e gestire certificati TLS {where}","traefik_fulladm":"Controllo completo di route web e certificati TLS {where}","mail_mailadm":"Leggere tutte le caselle di posta e la configurazione mail, modificare le regole di relay e di copia nascosta sempre attiva {where}","openldap_domadm":"Creare, modificare ed eliminare utenti e gruppi OpenLDAP {where}","samba_domadm":"Creare, modificare ed eliminare utenti e gruppi Samba {where}","nethvoice-proxy_routeadm":"Gestire le route SIP del proxy voce {where}","nethvoice-proxy_trunkadm":"Gestire i trunk SIP del proxy voce {where}","nethvoice_pbookreader":"Leggere le credenziali del database della rubrica NethVoice {where}"},"scope":{"node":"sull'istanza predefinita del suo nodo al momento dell'installazione","any":"su qualsiasi istanza","cluster":"sull'istanza predefinita del cluster al momento dell'installazione"},"nodeId":"nodo {id}"},"stepInstall":"Torna al Software Center, cerca {n} e clicca Installa.","improve":"Come migliorare"},
+  de: {"releases":"Releases","install":"Auf NS8 installieren","noVersion":"noch kein Release","stepEnableForge":"Software Center › Einstellungen › Software-Repositorys öffnen und NethForge aktivieren.","stepAddRepo":"Software Center › Einstellungen › Software-Repositorys öffnen und auf Repository hinzufügen klicken.","repoName":"Name:","repoUrl":"URL:","stepTesting":"„Testing aktivieren“ ankreuzen: diese App hat noch kein stabiles Release.","quality":"Qualität","altUrl":"Alternative URL, falls die erste nicht funktioniert:","minCore":"Benötigt Core","stale":"nicht gepflegt","staleTip":"Seit über einem Jahr kein stabiles Release","archived":"archiviert","techUi":{"tech":"Technische Details","package":"Paket","rootless":"Läuft ohne root","rootfull":"Läuft als root","images":"Container-Images","permissions":"Berechtigungen","noPermissions":"keine","ports":"Reservierte Ports","volumes":"Volumes","tcp":"TCP","udp":"UDP","rootfullPerm":"Unbegrenzter Zugriff auf seinen Knoten","generic":"Rolle {role} von {module} {where}","coreRoles":{"reader":"Konfiguration und Status von {module} {where} lesen","owner":"Jede Aktion von {module} {where} ausführen"},"roles":{"node_reader":"Konfiguration und Status seines Knotens lesen","node_fwadm":"Ports öffnen und die Firewall seines Knotens ändern","node_portsadm":"Zusätzliche Netzwerkports auf seinem Knoten reservieren","node_tunadm":"Netzwerktunnel erstellen und die Firewall seines Knotens ändern","cluster_reader":"Konfiguration und Status des Clusters lesen","cluster_accountconsumer":"Mit einer Benutzerdomäne verbinden, um Benutzer und Gruppen zu lesen","cluster_accountprovider":"Eine Benutzerdomäne für den Cluster bereitstellen","traefik_routeadm":"Web-Routen {where} veröffentlichen und entfernen","traefik_certadm":"TLS-Zertifikate {where} anfordern und verwalten","traefik_fulladm":"Volle Kontrolle über Web-Routen und TLS-Zertifikate {where}","mail_mailadm":"Alle Postfächer und die Mail-Konfiguration {where} lesen sowie Relay- und Always-BCC-Regeln ändern","openldap_domadm":"OpenLDAP-Benutzer und -Gruppen {where} anlegen, ändern und löschen","samba_domadm":"Samba-Benutzer und -Gruppen {where} anlegen, ändern und löschen","nethvoice-proxy_routeadm":"SIP-Routen des Voice-Proxys {where} verwalten","nethvoice-proxy_trunkadm":"SIP-Trunks des Voice-Proxys {where} verwalten","nethvoice_pbookreader":"Zugangsdaten der NethVoice-Telefonbuch-Datenbank {where} lesen"},"scope":{"node":"auf der Standardinstanz seines Knotens zum Zeitpunkt der Installation","any":"auf jeder Instanz","cluster":"auf der Standardinstanz des Clusters zum Zeitpunkt der Installation"},"nodeId":"Knoten {id}"},"stepInstall":"Zurück im Software Center nach {n} suchen und auf Installieren klicken.","improve":"So verbessern"},
+  es: {"releases":"Versiones","install":"Instalar en NS8","noVersion":"sin release todavía","stepEnableForge":"Abre Software Center › Ajustes › Repositorios de software y activa NethForge.","stepAddRepo":"Abre Software Center › Ajustes › Repositorios de software y haz clic en Añadir repositorio.","repoName":"Nombre:","repoUrl":"URL:","stepTesting":"Marca “Activar testing”: esta app aún no tiene versión estable.","quality":"Calidad","altUrl":"URL alternativa, si la primera no funciona:","minCore":"Requiere core","stale":"sin mantenimiento","staleTip":"Sin versión estable desde hace más de un año","archived":"archivado","techUi":{"tech":"Detalles técnicos","package":"Paquete","rootless":"Se ejecuta sin root","rootfull":"Se ejecuta como root","images":"Imágenes de contenedor","permissions":"Permisos","noPermissions":"ninguno","ports":"Puertos reservados","volumes":"Volúmenes","tcp":"TCP","udp":"UDP","rootfullPerm":"Acceso ilimitado a su nodo","generic":"Rol {role} de {module} {where}","coreRoles":{"reader":"Leer la configuración y el estado de {module} {where}","owner":"Ejecutar cualquier acción de {module} {where}"},"roles":{"node_reader":"Leer la configuración y el estado de su nodo","node_fwadm":"Abrir puertos y cambiar el cortafuegos de su nodo","node_portsadm":"Reservar puertos de red adicionales en su nodo","node_tunadm":"Crear túneles de red y cambiar el cortafuegos de su nodo","cluster_reader":"Leer la configuración y el estado del clúster","cluster_accountconsumer":"Conectarse a un dominio de usuarios para leer usuarios y grupos","cluster_accountprovider":"Proveer un dominio de usuarios al clúster","traefik_routeadm":"Publicar y eliminar rutas web {where}","traefik_certadm":"Solicitar y gestionar certificados TLS {where}","traefik_fulladm":"Control total de rutas web y certificados TLS {where}","mail_mailadm":"Leer todos los buzones y la configuración del correo, cambiar las reglas de relay y de copia oculta permanente {where}","openldap_domadm":"Crear, modificar y eliminar usuarios y grupos de OpenLDAP {where}","samba_domadm":"Crear, modificar y eliminar usuarios y grupos de Samba {where}","nethvoice-proxy_routeadm":"Gestionar las rutas SIP del proxy de voz {where}","nethvoice-proxy_trunkadm":"Gestionar los troncales SIP del proxy de voz {where}","nethvoice_pbookreader":"Leer las credenciales de la base de datos de la agenda de NethVoice {where}"},"scope":{"node":"en la instancia predeterminada de su nodo en el momento de la instalación","any":"en cualquier instancia","cluster":"en la instancia predeterminada del clúster en el momento de la instalación"},"nodeId":"nodo {id}"},"stepInstall":"De vuelta en el Software Center, busca {n} y haz clic en Instalar.","improve":"Cómo mejorar"},
 };
 
 const PRODUCT_LINKS = { NethServer: "https://www.nethserver.org/", NethSecurity: "https://nethsecurity.org/" };
@@ -614,8 +680,8 @@ function renderModules() {
       <div class="card-head">
         <div class="logo">${m.logo ? `<img src="${esc(m.base)}/${esc(m.id)}/${esc(m.logo)}" alt="" loading="lazy">` : ""}</div>
         <div>
-          <h3>${esc(m.name)}</h3>
-          <div class="meta"><span class="ver">${esc(m.version)}</span>${m.testing ? `<span class="badge testing">${esc(t("testing"))}</span>` : ""}<span class="badge">${esc(t("cat")[catOf(m)] || catOf(m))}</span>${m.forge ? `<span class="badge forge" title="${esc(t("forgeTip"))}">NethForge</span>` : ""}</div>
+          <h3><a href="#${esc(m.id)}" aria-label="${esc(fmt(t("openDetails"), { n: m.name }))}">${esc(m.name)}</a></h3>
+          <div class="meta"><span class="ver">${esc(m.version)}</span>${m.testing ? `<span class="badge testing">${esc(t("testing"))}</span>` : ""}<span class="badge">${esc(t("cat")[catOf(m)] || catOf(m))}</span>${m.forge ? `<span class="badge forge" title="${esc(t("forgeTip"))}">NethForge</span>` : ""}${starsOf(m) ? `<span>★ ${nf().format(starsOf(m))}</span>` : ""}</div>
         </div>
       </div>
       <p>${esc(m.description[state.lang] || m.description.en)}</p>
@@ -678,7 +744,205 @@ function renderHero() {
   $("#hero-stats").innerHTML = items.map(([v, k]) => `<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("");
 }
 
-function render() { renderStatic(); renderHero(); renderChips(); renderModules(); renderActivity(); }
+const D = (k) => DETAIL[state.lang]?.[k] ?? DETAIL.en[k];
+const OWN_FORGE = { url: "https://forge.de-labrusse.fr/ns8/updates/", alt: "https://raw.githubusercontent.com/stephdl/ns8-stephdl/repomd/ns8/updates/" };
+const MODULE_NAMES = { mail: "Mail", traefik: "Traefik", openldap: "OpenLDAP", samba: "Samba",
+  ldapproxy: "LDAP proxy", nethvoice: "NethVoice", "nethvoice-proxy": "NethVoice proxy" };
+const findModule = (id) => MODULES.find((m) => m.id === id);
+let CATALOG = null;
+let shown = null;
+
+// Labels come from third-party images, so a name like "constructor" must not reach Object.prototype.
+const own = (obj, key) => (Object.hasOwn(obj, key) ? obj[key] : undefined);
+// An empty {where} leaves a double or trailing space behind.
+const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m).replace(/\s+/g, " ").trim();
+const ext = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+const code = (text) => `<pre><button class="btn copy" type="button">${esc(t("copy"))}</button>${esc(text)}</pre>`;
+
+// Same parsing as the NS8 App Index crawler, used when its catalog cannot be loaded.
+function techOf(labels) {
+  if (!labels) return null;
+  const words = (k) => (labels[k] || "").split(/\s+/).filter(Boolean);
+  return {
+    rootfull: labels["org.nethserver.rootfull"] === "1",
+    images: words("org.nethserver.images").map((i) => i.split("@sha256:")[0].replace(/^(docker\.io|ghcr\.io|quay\.io)\/(library\/)?/, "")),
+    authorizations: words("org.nethserver.authorizations"),
+    tcp_ports: Number(labels["org.nethserver.tcp-ports-demand"]) || 0,
+    udp_ports: Number(labels["org.nethserver.udp-ports-demand"]) || 0,
+    volumes: words("org.nethserver.volumes")
+  };
+}
+
+// The catalog entry brings stars, quality checks and the archived flag. The repodata entry is the fallback.
+function catalogVariant(m) {
+  const forge = m.forge ? "nethforge" : "stephdl";
+  const id = m.id.toLowerCase();
+  for (const app of CATALOG?.apps || []) {
+    const v = app.variants?.find((x) => x.forges?.includes(forge) && x.module_id?.toLowerCase() === id);
+    if (v) return v;
+  }
+  return null;
+}
+
+// Stars come only from the App Index catalog, so cards show none until it loads.
+function starsOf(m) {
+  try { return catalogVariant(m)?.stars || 0; } catch (e) { return 0; }
+}
+
+function variantOf(m, useCatalog) {
+  const v = useCatalog && catalogVariant(m);
+  if (v) return v;
+  const r = m.raw;
+  const stable = r.versions.find((x) => !x.testing);
+  const latest = stable || r.versions[0] || {};
+  const labels = latest.labels || {};
+  // Same rule as the App Index crawler: a testing release newer than the stable one is shown too.
+  const newest = r.versions[0];
+  return {
+    stable: stable?.tag || null, testing: newest?.testing ? newest.tag : null,
+    released_at: stable?.created || null, min_core: labels["org.nethserver.min-core"] || null,
+    tech: techOf(latest.labels), source: r.source, code_url: m.docs.code_url,
+    screenshots: (r.screenshots || []).map((s) => (/^https?:/.test(s) ? s : `${m.base}/${m.id}/${s}`))
+  };
+}
+
+function permissions(x) {
+  // Labels look like "traefik@node:routeadm,certadm", "cluster:accountconsumer" or "1:fwadm".
+  const ui = D("techUi");
+  const items = x.rootfull ? [{ raw: "org.nethserver.rootfull", what: ui.rootfullPerm }] : [];
+  const auths = x.authorizations || [];
+  // Core applies one entry at a time and the last one for a selector wins, roles are not merged.
+  const last = new Map();
+  auths.forEach((entry, i) => {
+    const sep = entry.indexOf(":");
+    if (sep > 0) last.set(entry.slice(0, sep), i);
+  });
+  const seen = new Set();
+  auths.forEach((entry, i) => {
+    const sep = entry.indexOf(":");
+    if (sep < 1) { items.push({ raw: entry, what: "?" }); return; }
+    const selector = entry.slice(0, sep);
+    if (last.get(selector) !== i) return;
+    const [module, scope = ""] = selector.split("@");
+    const nodeId = !scope && /^\d+$/.test(module) ? module : "";
+    const agent = nodeId ? "node" : module;
+    // Without a scope, only node and cluster point to a real agent.
+    const resolved = scope || agent === "node" || agent === "cluster";
+    const name = nodeId ? fill(ui.nodeId, { id: nodeId }) : own(MODULE_NAMES, module) || module;
+    const where = own(ui.scope, scope) || "";
+    for (const role of entry.slice(sep + 1).split(",")) {
+      const raw = `${selector}:${role}`;
+      // Core grants self:selfadm to every app, it gives nothing on other components.
+      if (!role || seen.has(raw) || raw === "self:selfadm") continue;
+      seen.add(raw);
+      // Role sentences say "its node", which is wrong for a node picked by ID.
+      const known = resolved && !nodeId && (own(ui.roles, `${agent}_${role}`) || own(ui.coreRoles, role));
+      items.push({ raw, what: fill(known || ui.generic, { role, module: name, where }) });
+    }
+  });
+  return items;
+}
+
+function techBlock(v) {
+  const x = v.tech;
+  if (!x) return "";
+  const ui = D("techUi");
+  const perms = permissions(x);
+  const ports = [x.tcp_ports && `${x.tcp_ports} ${ui.tcp}`, x.udp_ports && `${x.udp_ports} ${ui.udp}`].filter(Boolean).join(", ");
+  const codes = (list) => list.map((i) => `<code>${esc(i)}</code>`).join(" ");
+  const rows = [
+    v.source && [ui.package, codes([v.source])],
+    [ui.permissions, perms.length ? `<table class="perm"><tbody>${perms.map((p) => `<tr${p.raw === "org.nethserver.rootfull" ? ' class="rootfull"' : ""}><td><code>${esc(p.raw).replace(/[@:]/g, "$&<wbr>")}</code></td><td>${esc(p.what)}</td></tr>`).join("")}</tbody></table>` : esc(ui.noPermissions)],
+    [ui.images, codes(x.images || [])],
+    ports && [ui.ports, esc(ports)],
+    x.volumes?.length && [ui.volumes, codes(x.volumes)]
+  ].filter(Boolean);
+  return `<div class="tech"><h4>${esc(ui.tech)} <span class="badge ${x.rootfull ? "rootfull" : ""}">${esc(x.rootfull ? ui.rootfull : ui.rootless)}</span></h4>
+    <dl>${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${val}</dd>`).join("")}</dl></div>`;
+}
+
+function installBlock(m, v) {
+  const install = fmt(esc(D("stepInstall")), { n: `<b>${esc(m.name)}</b>` });
+  const steps = m.forge ? [esc(D("stepEnableForge")), install] : [
+    esc(D("stepAddRepo")),
+    `${esc(D("repoName"))} <code>stephdl</code>`,
+    `${esc(D("repoUrl"))} ${code(OWN_FORGE.url)}<p class="alt">${esc(D("altUrl"))}</p>${code(OWN_FORGE.alt)}`,
+    ...(!v.stable && v.testing ? [esc(D("stepTesting"))] : []),
+    install
+  ];
+  return `<div><h4>${esc(D("install"))}</h4><ol class="steps">${steps.map((s) => `<li>${s}</li>`).join("")}</ol></div>`;
+}
+
+function renderDetail() {
+  const m = findModule(shown);
+  if (!m) return;
+  // The catalog belongs to another project and may change shape, so a failure falls back to repodata.
+  try {
+    $("#detail-body").innerHTML = detailHTML(m, variantOf(m, true));
+  } catch (e) {
+    console.error(e);
+    $("#detail-body").innerHTML = detailHTML(m, variantOf(m, false));
+  }
+}
+
+function detailHTML(m, v) {
+  const year = 365 * 86400000;
+  // A testing release newer than the stable one shows the module is still worked on.
+  const stale = v.released_at && Date.now() - new Date(v.released_at) > year && !v.testing;
+  const score = v.checks && Object.values(v.checks).filter(Boolean).length;
+  const github = /^https:\/\/github\.com\//.test(v.code_url || "");
+  const head = [
+    `<span class="ver">${esc(v.stable || v.testing || "")}</span>`,
+    v.testing && `<span class="badge testing">${esc(v.stable ? v.testing : t("testing"))}</span>`,
+    ...m.categories.map((c) => `<span class="badge">${esc(t("cat")[c] || c)}</span>`),
+    m.forge && `<span class="badge forge" title="${esc(t("forgeTip"))}">NethForge</span>`,
+    v.archived && `<span class="badge archived">${esc(D("archived"))}</span>`,
+    stale && `<span class="badge stale" title="${esc(D("staleTip"))}">${esc(D("stale"))}</span>`,
+    v.stars != null && `<span>★ ${nf().format(v.stars)}</span>`
+  ].filter(Boolean).join("");
+  const links = [
+    v.code_url && ext(v.code_url, t("code")),
+    github && ext(v.code_url.replace(/\/$/, "") + "/releases", D("releases")),
+    m.docs.documentation_url && ext(m.docs.documentation_url, t("docs")),
+    m.docs.bug_url && ext(m.docs.bug_url, t("bugs")),
+    v.min_core && `<span>${esc(D("minCore"))} ≥ ${esc(v.min_core)}</span>`,
+    v.released_at && `<time class="when" datetime="${esc(v.released_at)}" title="${esc(longDate(v.released_at))}">${esc(fmt(t("published"), { d: ago(v.released_at) }))}</time>`
+  ].filter(Boolean).join("");
+  const quality = v.checks ? `<h4>${esc(D("quality"))} · ${score}/${Object.keys(v.checks).length}
+    ${ext("https://github.com/NethServer/ns8-apps#quality-score", D("improve"))}</h4>` : "";
+  const shots = v.screenshots?.length ? `<div class="shots">${v.screenshots.map((s) =>
+    `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="" loading="lazy"></a>`).join("")}</div>` : "";
+
+  return `
+    <div class="card-head">
+      <div class="logo">${m.logo ? `<img src="${esc(m.base)}/${esc(m.id)}/${esc(m.logo)}" alt="">` : ""}</div>
+      <div><h2 id="detail-title">${esc(m.name)}</h2><div class="meta">${head}</div></div>
+    </div>
+    <p>${esc(m.description[state.lang] || m.description.en)}</p>
+    <div class="links">${links}</div>
+    ${installBlock(m, v)}
+    ${techBlock(v)}
+    ${quality}
+    ${shots}`;
+}
+
+function openDetail(id, push) {
+  // A page section with the same name wins, so the navigation links keep working.
+  if (!findModule(id) || id === "top" || document.getElementById(id)) return false;
+  shown = id;
+  renderDetail();
+  if (push) history.pushState({ app: id }, "", "#" + id);
+  const dlg = $("#detail");
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  return true;
+}
+
+function hashId() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; }
+}
+
+function render() { renderStatic(); renderHero(); renderChips(); renderModules(); renderActivity(); if (shown) renderDetail(); }
 
 function setLang(lang) {
   state.lang = UI[lang] ? lang : "en";
@@ -695,8 +959,29 @@ document.addEventListener("click", (e) => {
   if (!a) return;
   e.preventDefault();
   const id = a.getAttribute("href").slice(1);
+  if (openDetail(id, true)) return;
   if (id === "top") window.scrollTo({ top: 0 });
   else document.getElementById(id)?.scrollIntoView();
+});
+$("#detail").setAttribute("aria-labelledby", "detail-title");
+$("#detail").addEventListener("click", (e) => {
+  const dlg = $("#detail");
+  // A click on the dark backdrop lands on the dialog element itself.
+  if (e.target === dlg || e.target.closest("[data-close]")) { dlg.close(); return; }
+  const btn = e.target.closest(".copy");
+  if (!btn) return;
+  copyText(btn, btn.parentElement.lastChild);
+});
+$("#detail").addEventListener("close", () => {
+  const id = shown;
+  shown = null;
+  if (location.hash !== "#" + id) return;
+  // Opened from a card: going back keeps the browser history clean. Opened from a shared link: just drop the hash.
+  if (history.state?.app === id) history.back();
+  else history.replaceState(null, "", location.pathname + location.search);
+});
+addEventListener("popstate", () => {
+  if (!openDetail(hashId(), false) && $("#detail").open) $("#detail").close();
 });
 addEventListener("scroll", () => { $("#to-top").classList.toggle("show", scrollY > 600); }, { passive: true });
 $("#search").oninput = (e) => { state.q = e.target.value; renderModules(); };
@@ -707,12 +992,13 @@ $("#chips").onclick = (e) => {
   state.cat = b.dataset.cat;
   renderChips(); renderModules();
 };
-$("#copy").onclick = () => {
-  const url = $("#repo-url").textContent;
-  const done = () => { $("#copy").textContent = t("copied"); setTimeout(() => { $("#copy").textContent = t("copy"); }, 1600); };
-  const select = () => { const r = document.createRange(); r.selectNodeContents($("#repo-url")); getSelection().removeAllRanges(); getSelection().addRange(r); };
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, select); else select();
-};
+// Without clipboard access, the text is selected so a manual copy is one keystroke away.
+function copyText(btn, node) {
+  const done = () => { btn.textContent = t("copied"); setTimeout(() => { btn.textContent = t("copy"); }, 1600); };
+  const select = () => { const r = document.createRange(); r.selectNodeContents(node); getSelection().removeAllRanges(); getSelection().addRange(r); };
+  if (navigator.clipboard) navigator.clipboard.writeText(node.textContent).then(done, select); else select();
+}
+$("#copy").onclick = () => copyText($("#copy"), $("#repo-url"));
 
 const NETHFORGE = "https://forge.nethserver.org/ns8/updates";
 
@@ -721,7 +1007,7 @@ function toModules(repodata, base, forge) {
     const stable = m.versions.find((v) => !v.testing);
     const v = stable || m.versions[0] || {};
     return { id: m.id, name: m.name, description: m.description, categories: m.categories, docs: m.docs,
-      logo: m.logo, version: v.tag || "", created: v.created || null, testing: !stable && Boolean(v.tag), releases: m.versions.length, base, forge };
+      logo: m.logo, raw: m, version: v.tag || "", created: v.created || null, testing: !stable && Boolean(v.tag), releases: m.versions.length, base, forge };
   });
 }
 
@@ -758,7 +1044,14 @@ Promise.all([
 }).catch((e) => console.error(e)).finally(() => {
   const preferred = (navigator.languages || [navigator.language || "en"]).map((l) => l.slice(0, 2)).find((l) => UI[l]);
   setLang(saved || preferred || "en");
+  openDetail(hashId(), false);
 });
+// The NS8 App Index adds stars and quality checks to the details. Without it, the details come from repodata.
+getJSON("https://nethserver.github.io/ns8-apps/catalog.json").then((c) => {
+  CATALOG = c;
+  renderModules();
+  if (shown) renderDetail();
+}).catch(() => null);
 </script>
 </body>
 </html>
