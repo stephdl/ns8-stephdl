@@ -171,7 +171,7 @@ h2 { font-size: 19px; font-weight: 650; }
 .card h3 a { color: inherit; }
 /* The title link covers the whole card, the other links stay above it. */
 .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
-.card .links a, .card .badge.forge { position: relative; z-index: 1; }
+.card .links a, .card .when, .card .badge.forge { position: relative; z-index: 1; }
 
 .detail {
   width: min(820px, calc(100vw - 24px));
@@ -774,19 +774,27 @@ function techOf(labels) {
 }
 
 // The catalog entry brings stars, quality checks and the archived flag. The repodata entry is the fallback.
-function variantOf(m) {
+function catalogVariant(m) {
   const forge = m.forge ? "nethforge" : "stephdl";
   const id = m.id.toLowerCase();
   for (const app of CATALOG?.apps || []) {
-    const v = app.variants.find((x) => x.forges.includes(forge) && x.module_id.toLowerCase() === id);
+    const v = app.variants?.find((x) => x.forges?.includes(forge) && x.module_id?.toLowerCase() === id);
     if (v) return v;
   }
+  return null;
+}
+
+function variantOf(m, useCatalog) {
+  const v = useCatalog && catalogVariant(m);
+  if (v) return v;
   const r = m.raw;
-  const stable = r.versions.find((v) => !v.testing);
+  const stable = r.versions.find((x) => !x.testing);
   const latest = stable || r.versions[0] || {};
   const labels = latest.labels || {};
+  // Same rule as the App Index crawler: a testing release newer than the stable one is shown too.
+  const newest = r.versions[0];
   return {
-    stable: stable?.tag || null, testing: stable ? null : latest.tag || null,
+    stable: stable?.tag || null, testing: newest?.testing ? newest.tag : null,
     released_at: stable?.created || null, min_core: labels["org.nethserver.min-core"] || null,
     tech: techOf(latest.labels), source: r.source, code_url: m.docs.code_url,
     screenshots: (r.screenshots || []).map((s) => (/^https?:/.test(s) ? s : `${m.base}/${m.id}/${s}`))
@@ -797,14 +805,15 @@ function permissions(x) {
   // Labels look like "traefik@node:routeadm,certadm", "cluster:accountconsumer" or "1:fwadm".
   const ui = D("techUi");
   const items = x.rootfull ? [{ raw: "org.nethserver.rootfull", what: ui.rootfullPerm }] : [];
+  const auths = x.authorizations || [];
   // Core applies one entry at a time and the last one for a selector wins, roles are not merged.
   const last = new Map();
-  x.authorizations.forEach((entry, i) => {
+  auths.forEach((entry, i) => {
     const sep = entry.indexOf(":");
     if (sep > 0) last.set(entry.slice(0, sep), i);
   });
   const seen = new Set();
-  x.authorizations.forEach((entry, i) => {
+  auths.forEach((entry, i) => {
     const sep = entry.indexOf(":");
     if (sep < 1) { items.push({ raw: entry, what: "?" }); return; }
     const selector = entry.slice(0, sep);
@@ -839,9 +848,9 @@ function techBlock(v) {
   const rows = [
     v.source && [ui.package, codes([v.source])],
     [ui.permissions, perms.length ? `<table class="perm"><tbody>${perms.map((p) => `<tr${p.raw === "org.nethserver.rootfull" ? ' class="rootfull"' : ""}><td><code>${esc(p.raw).replace(/[@:]/g, "$&<wbr>")}</code></td><td>${esc(p.what)}</td></tr>`).join("")}</tbody></table>` : esc(ui.noPermissions)],
-    [ui.images, codes(x.images)],
+    [ui.images, codes(x.images || [])],
     ports && [ui.ports, esc(ports)],
-    x.volumes.length && [ui.volumes, codes(x.volumes)]
+    x.volumes?.length && [ui.volumes, codes(x.volumes)]
   ].filter(Boolean);
   return `<div class="tech"><h4>${esc(ui.tech)} <span class="badge ${x.rootfull ? "rootfull" : ""}">${esc(x.rootfull ? ui.rootfull : ui.rootless)}</span></h4>
     <dl>${rows.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${val}</dd>`).join("")}</dl></div>`;
@@ -862,7 +871,16 @@ function installBlock(m, v) {
 function renderDetail() {
   const m = findModule(shown);
   if (!m) return;
-  const v = variantOf(m);
+  // The catalog belongs to another project and may change shape, so a failure falls back to repodata.
+  try {
+    $("#detail-body").innerHTML = detailHTML(m, variantOf(m, true));
+  } catch (e) {
+    console.error(e);
+    $("#detail-body").innerHTML = detailHTML(m, variantOf(m, false));
+  }
+}
+
+function detailHTML(m, v) {
   const year = 365 * 86400000;
   // A testing release newer than the stable one shows the module is still worked on.
   const stale = v.released_at && Date.now() - new Date(v.released_at) > year && !v.testing;
@@ -890,7 +908,7 @@ function renderDetail() {
   const shots = v.screenshots?.length ? `<div class="shots">${v.screenshots.map((s) =>
     `<a href="${esc(s)}" target="_blank" rel="noopener"><img src="${esc(s)}" alt="" loading="lazy"></a>`).join("")}</div>` : "";
 
-  $("#detail-body").innerHTML = `
+  return `
     <div class="card-head">
       <div class="logo">${m.logo ? `<img src="${esc(m.base)}/${esc(m.id)}/${esc(m.logo)}" alt="">` : ""}</div>
       <div><h2 id="detail-title">${esc(m.name)}</h2><div class="meta">${head}</div></div>
@@ -904,7 +922,8 @@ function renderDetail() {
 }
 
 function openDetail(id, push) {
-  if (!findModule(id)) return false;
+  // A page section with the same name wins, so the navigation links keep working.
+  if (!findModule(id) || id === "top" || document.getElementById(id)) return false;
   shown = id;
   renderDetail();
   if (push) history.pushState({ app: id }, "", "#" + id);
@@ -912,6 +931,10 @@ function openDetail(id, push) {
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
   return true;
+}
+
+function hashId() {
+  try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; }
 }
 
 function render() { renderStatic(); renderHero(); renderChips(); renderModules(); renderActivity(); if (shown) renderDetail(); }
@@ -942,11 +965,7 @@ $("#detail").addEventListener("click", (e) => {
   if (e.target === dlg || e.target.closest("[data-close]")) { dlg.close(); return; }
   const btn = e.target.closest(".copy");
   if (!btn) return;
-  const text = btn.parentElement.lastChild.textContent;
-  navigator.clipboard?.writeText(text).then(() => {
-    btn.textContent = t("copied");
-    setTimeout(() => { btn.textContent = t("copy"); }, 1600);
-  });
+  copyText(btn, btn.parentElement.lastChild);
 });
 $("#detail").addEventListener("close", () => {
   const id = shown;
@@ -957,8 +976,7 @@ $("#detail").addEventListener("close", () => {
   else history.replaceState(null, "", location.pathname + location.search);
 });
 addEventListener("popstate", () => {
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (!openDetail(id, false) && $("#detail").open) $("#detail").close();
+  if (!openDetail(hashId(), false) && $("#detail").open) $("#detail").close();
 });
 addEventListener("scroll", () => { $("#to-top").classList.toggle("show", scrollY > 600); }, { passive: true });
 $("#search").oninput = (e) => { state.q = e.target.value; renderModules(); };
@@ -969,12 +987,13 @@ $("#chips").onclick = (e) => {
   state.cat = b.dataset.cat;
   renderChips(); renderModules();
 };
-$("#copy").onclick = () => {
-  const url = $("#repo-url").textContent;
-  const done = () => { $("#copy").textContent = t("copied"); setTimeout(() => { $("#copy").textContent = t("copy"); }, 1600); };
-  const select = () => { const r = document.createRange(); r.selectNodeContents($("#repo-url")); getSelection().removeAllRanges(); getSelection().addRange(r); };
-  if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, select); else select();
-};
+// Without clipboard access, the text is selected so a manual copy is one keystroke away.
+function copyText(btn, node) {
+  const done = () => { btn.textContent = t("copied"); setTimeout(() => { btn.textContent = t("copy"); }, 1600); };
+  const select = () => { const r = document.createRange(); r.selectNodeContents(node); getSelection().removeAllRanges(); getSelection().addRange(r); };
+  if (navigator.clipboard) navigator.clipboard.writeText(node.textContent).then(done, select); else select();
+}
+$("#copy").onclick = () => copyText($("#copy"), $("#repo-url"));
 
 const NETHFORGE = "https://forge.nethserver.org/ns8/updates";
 
@@ -1020,7 +1039,7 @@ Promise.all([
 }).catch((e) => console.error(e)).finally(() => {
   const preferred = (navigator.languages || [navigator.language || "en"]).map((l) => l.slice(0, 2)).find((l) => UI[l]);
   setLang(saved || preferred || "en");
-  openDetail(decodeURIComponent(location.hash.slice(1)), false);
+  openDetail(hashId(), false);
 });
 // The NS8 App Index adds stars and quality checks to the details. Without it, the details come from repodata.
 getJSON("https://nethserver.github.io/ns8-apps/catalog.json").then((c) => {
