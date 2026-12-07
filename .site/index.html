@@ -681,7 +681,7 @@ function renderModules() {
         <div class="logo">${m.logo ? `<img src="${esc(m.base)}/${esc(m.id)}/${esc(m.logo)}" alt="" loading="lazy">` : ""}</div>
         <div>
           <h3><a href="#${esc(m.id)}" aria-label="${esc(fmt(t("openDetails"), { n: m.name }))}">${esc(m.name)}</a></h3>
-          <div class="meta"><span class="ver">${esc(m.version)}</span>${m.testing ? `<span class="badge testing">${esc(t("testing"))}</span>` : ""}<span class="badge">${esc(t("cat")[catOf(m)] || catOf(m))}</span>${m.forge ? `<span class="badge forge" title="${esc(t("forgeTip"))}">NethForge</span>` : ""}</div>
+          <div class="meta"><span class="ver">${esc(m.version)}</span>${m.testing ? `<span class="badge testing">${esc(t("testing"))}</span>` : ""}<span class="badge">${esc(t("cat")[catOf(m)] || catOf(m))}</span>${m.forge ? `<span class="badge forge" title="${esc(t("forgeTip"))}">NethForge</span>` : ""}${starsOf(m) ? `<span>★ ${nf().format(starsOf(m))}</span>` : ""}</div>
         </div>
       </div>
       <p>${esc(m.description[state.lang] || m.description.en)}</p>
@@ -782,6 +782,11 @@ function catalogVariant(m) {
     if (v) return v;
   }
   return null;
+}
+
+// Stars come only from the App Index catalog, so cards show none until it loads.
+function starsOf(m) {
+  try { return catalogVariant(m)?.stars || 0; } catch (e) { return 0; }
 }
 
 function variantOf(m, useCatalog) {
@@ -1044,6 +1049,7 @@ Promise.all([
 // The NS8 App Index adds stars and quality checks to the details. Without it, the details come from repodata.
 getJSON("https://nethserver.github.io/ns8-apps/catalog.json").then((c) => {
   CATALOG = c;
+  renderModules();
   if (shown) renderDetail();
 }).catch(() => null);
 </script>
