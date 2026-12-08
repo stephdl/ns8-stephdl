@@ -10,7 +10,7 @@
     "pt_BR": "Mantém os nomes DNS dinâmicos atualizados com o endereço público do servidor, para muitos provedores.",
     "eu": "DNS izen dinamikoak zerbitzariaren helbide publikoarekin eguneratuta mantentzen ditu, hornitzaile askorentzat."
   },
-  "categories": [],
+  "categories": ["system_administration"],
   "authors": [
     {
       "name": "Stephane de Labrusse",
