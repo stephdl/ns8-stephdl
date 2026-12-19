@@ -1,0 +1,28 @@
+{
+  "name": "qBittorrent",
+  "description": {
+    "en": "BitTorrent client with a web interface. Download the finished files from a web page or fetch them from another server with rsync, and get a mail when a download ends.",
+    "fr": "Client BitTorrent avec une interface web. Téléchargez les fichiers terminés depuis une page web ou récupérez-les depuis un autre serveur avec rsync, et recevez un mail à la fin d'un téléchargement.",
+    "it": "Client BitTorrent con interfaccia web. Scarica i file completati da una pagina web o recuperali da un altro server con rsync, e ricevi una email quando un download finisce.",
+    "de": "BitTorrent-Client mit Weboberfläche. Laden Sie fertige Dateien über eine Webseite herunter oder holen Sie sie mit rsync von einem anderen Server ab, und erhalten Sie eine E-Mail, wenn ein Download endet.",
+    "es": "Cliente BitTorrent con interfaz web. Descargue los archivos terminados desde una página web u obténgalos desde otro servidor con rsync, y reciba un correo cuando termina una descarga.",
+    "pt": "Cliente BitTorrent com interface web. Transfira os ficheiros concluídos a partir de uma página web ou obtenha-os de outro servidor com rsync, e receba um email quando uma transferência termina.",
+    "pt_BR": "Cliente BitTorrent com interface web. Baixe os arquivos concluídos por uma página web ou obtenha-os de outro servidor com rsync, e receba um e-mail quando um download termina.",
+    "eu": "BitTorrent bezeroa web interfazearekin. Deskargatu amaitutako fitxategiak web orri batetik edo eskuratu beste zerbitzari batetik rsync bidez, eta jaso posta bat deskarga bat amaitzen denean."
+  },
+  "categories": [
+    "multimedia"
+  ],
+  "authors": [
+    {
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
+    }
+  ],
+  "docs": {
+    "documentation_url": "https://github.com/stephdl/ns8-qbittorrent#readme",
+    "bug_url": "https://github.com/stephdl/dev/issues",
+    "code_url": "https://github.com/stephdl/ns8-qbittorrent"
+  },
+  "source": "ghcr.io/stephdl/qbittorrent"
+}
