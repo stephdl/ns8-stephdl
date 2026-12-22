@@ -1,0 +1,26 @@
+{
+  "name": "Unbound",
+  "description": {
+    "en": "Private recursive DNS resolver with DNSSEC validation, local names, forwarding, DNS over TLS and DNS over HTTPS",
+    "fr": "Résolveur DNS récursif privé avec validation DNSSEC, noms locaux, redirection, DNS over TLS et DNS over HTTPS",
+    "it": "Resolver DNS ricorsivo privato con validazione DNSSEC, nomi locali, inoltro, DNS over TLS e DNS over HTTPS",
+    "de": "Privater rekursiver DNS-Resolver mit DNSSEC-Validierung, lokalen Namen, Weiterleitung, DNS over TLS und DNS over HTTPS",
+    "es": "Resolutor DNS recursivo privado con validación DNSSEC, nombres locales, reenvío, DNS over TLS y DNS over HTTPS",
+    "pt": "Resolvedor DNS recursivo privado com validação DNSSEC, nomes locais, reencaminhamento, DNS over TLS e DNS over HTTPS",
+    "pt_BR": "Resolvedor DNS recursivo privado com validação DNSSEC, nomes locais, encaminhamento, DNS over TLS e DNS over HTTPS",
+    "eu": "DNS ebazle errekurtsibo pribatua, DNSSEC balidazioarekin, izen lokalekin, birbideratzearekin, DNS over TLS eta DNS over HTTPS"
+  },
+  "categories": ["system_administration"],
+  "authors": [
+    {
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
+    }
+  ],
+  "docs": {
+    "documentation_url": "https://github.com/stephdl/ns8-unbound/blob/main/docs/admin-guide.md",
+    "bug_url": "https://github.com/stephdl/dev/issues",
+    "code_url": "https://github.com/stephdl/ns8-unbound"
+  },
+  "source": "ghcr.io/stephdl/unbound"
+}
