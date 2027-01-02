@@ -1,0 +1,28 @@
+{
+  "name": "Syncthing",
+  "description": {
+    "en": "Continuous file synchronization between computers, phones and servers, with login of the domain users.",
+    "fr": "Synchronisation continue de fichiers entre ordinateurs, téléphones et serveurs, avec connexion des utilisateurs du domaine.",
+    "it": "Sincronizzazione continua di file tra computer, telefoni e server, con accesso degli utenti del dominio.",
+    "de": "Kontinuierliche Dateisynchronisation zwischen Computern, Telefonen und Servern, mit Anmeldung der Domainbenutzer.",
+    "es": "Sincronización continua de archivos entre ordenadores, teléfonos y servidores, con inicio de sesión de usuarios del dominio.",
+    "pt": "Sincronização contínua de ficheiros entre computadores, telemóveis e servidores, com início de sessão dos utilizadores do domínio.",
+    "pt_BR": "Sincronização contínua de arquivos entre computadores, celulares e servidores, com login dos usuários do domínio.",
+    "eu": "Fitxategien etengabeko sinkronizazioa ordenagailu, telefono eta zerbitzarien artean, domeinuko erabiltzaileen saio hasierarekin."
+  },
+  "categories": [
+    "collaboration"
+  ],
+  "authors": [
+    {
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
+    }
+  ],
+  "docs": {
+    "documentation_url": "https://github.com/stephdl/ns8-syncthing#readme",
+    "bug_url": "https://github.com/stephdl/dev/issues",
+    "code_url": "https://github.com/stephdl/ns8-syncthing"
+  },
+  "source": "ghcr.io/stephdl/syncthing"
+}
